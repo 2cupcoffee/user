@@ -5,5 +5,7 @@ The interface includes a sidebar that lists all users with their avatars and a m
 
 The entire project consists of just two files: an index.html file that contains the structure, styling via TailwindCSS CDN, and JavaScript logic; and a README.md file for documentation. To run the project, extract or download the files, then open index.html directly in your web browser. No backend, build tools, or server setup is required. Future enhancements could include saving user data with localStorage, linking to a backend API, adding search or filter functionality, or supporting dark mode.
 
-visit the site at: [user dashboard] (https://2cupcoffee.github.io/user/dashboard.html)
+visit the site at: [user dashboard](https://2cupcoffee.github.io/user/dashboard.html)
+
+
 
