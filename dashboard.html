@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>User Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-800 min-h-screen">
+    <!-- Sidebar -->
+    <div
+      id="sidebar"
+      class="fixed top-0 left-0 h-full w-16 bg-white flex flex-col items-center py-4 z-20 bg-opacity-90 transition-all overflow-auto"
+    >
+      <button
+        id="sidebar-toggle"
+        class="text-2xl focus:outline-none absolute right-6 text-gray-600"
+        title="Expand Menu"
+      >
+        ☰
+      </button>
+      <div
+        id="sidebar-users"
+        class="pt-12 flex flex-col gap-5 items-center w-full"
+      ></div>
+    </div>
+
+    <!-- Main Content -->
+    <div
+      id="main-content"
+      class="display:flex justify-center items-center px-4 max-w-xl mx-auto pt-24 transition-all duration-200"
+    >
+      <div
+        class="bg-white shadow-lg rounded-xl p-10 flex flex-col items-center"
+      >
+        <h2 class="text-2xl font-bold mb-2">Welcome to the User Dashboard!</h2>
+        <p class="text-gray-600 mb-6">Add a new user to get started.</p>
+        <button
+          id="add-user-btn"
+          class="bg-blue-600 hover:bg-blue-700 transition text-white px-6 py-2 rounded text-lg font-semibold"
+        >
+          ＋ Add User
+        </button>
+      </div>
+      <div id="user-list" class="mt-10"></div>
+    </div>
+
+    <!-- Modal -->
+    <div
+      id="user-modal-bg"
+      class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 flex items-center justify-center"
+    >
+      <form
+        id="user-form"
+        class="bg-white p-8 rounded-lg shadow-lg w-full max-w-xs flex flex-col gap-4 relative"
+        autocomplete="off"
+      >
+        <h3 id="modal-title" class="text-lg font-bold text-gray-800 mb-2"></h3>
+        <label class="font-semibold">
+          Name
+          <input
+            id="name-input"
+            class="mt-1 border px-3 py-2 w-full rounded"
+            required
+          />
+        </label>
+        <label class="font-semibold">
+          Job Role
+          <input
+            id="job-input"
+            class="mt-1 border px-3 py-2 w-full rounded"
+            required
+          />
+        </label>
+        <label class="font-semibold">
+          Profile picture
+          <input
+            type="file"
+            id="avatar-input"
+            accept="image/*"
+            class="mt-1 w-full"
+          />
+        </label>
+        <img
+          id="avatar-preview"
+          class="rounded-full mx-auto my-2 hidden"
+          width="72"
+          height="72"
+        />
+        <div class="flex gap-2 mt-4">
+          <button
+            type="submit"
+            id="modal-submit"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded font-semibold"
+          ></button>
+          <button
+            type="button"
+            id="modal-cancel"
+            class="flex-1 bg-slate-200 hover:bg-slate-300 text-gray-700 py-2 rounded font-semibold"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Error Toast -->
+    <div
+      id="error-toast"
+      class="fixed top-6 right-6 bg-red-500 text-white px-5 py-3 rounded shadow-lg font-semibold z-[9999] hidden"
+    ></div>
+    <script src="script.js
+    "></script>
+  </body>
+</html>
