@@ -1,3 +1,7 @@
+// API key and base URL
+const API_KEY = 'reqres-free-v1';
+const BASE_URL = 'https://reqres.in/api/users';
+
 // App state
 let localUsers = [];
 let editingUserId = null;
@@ -25,6 +29,9 @@ sidebarToggle.onclick = function () {
   renderSidebarUsers();
 };
 
+addUserBtn.onclick = () => showUserModal(null);
+
+// Create initials avatar (always used if no uploaded image)
 function createInitialsAvatar(name, size = 40) {
   const initials = name
     ? name
@@ -38,11 +45,9 @@ function createInitialsAvatar(name, size = 40) {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  // Background color (Tailwind blue-400)
   ctx.fillStyle = '#60A5FA';
   ctx.fillRect(0, 0, size, size);
 
-  // Text style
   ctx.font = `${size / 2}px Arial`;
   ctx.fillStyle = 'white';
   ctx.textBaseline = 'middle';
@@ -52,12 +57,27 @@ function createInitialsAvatar(name, size = 40) {
   return canvas.toDataURL();
 }
 
+function renderEmptyState() {
+  sidebarUsers.innerHTML = '';
+
+  userList.innerHTML = `
+    <div class="bg-white p-6 rounded-xl shadow mt-2 text-center text-gray-500">
+      No users yet. Add one!
+    </div>
+  `;
+}
+
 function renderSidebarUsers() {
+  if (localUsers.length === 0) {
+    renderEmptyState();
+    return;
+  }
+
   sidebarUsers.innerHTML = '';
   localUsers.forEach((user) => {
-    const avatarSrc =
-      user.avatar ||
-      createInitialsAvatar(`${user.first_name} ${user.last_name}`);
+    const avatarSrc = user.avatar
+      ? user.avatar
+      : createInitialsAvatar(`${user.first_name} ${user.last_name}`);
 
     const div = document.createElement('div');
     div.className = 'flex items-center w-full px-2 group';
@@ -103,10 +123,7 @@ function renderSidebarUsers() {
 
 function renderUserList() {
   if (localUsers.length === 0) {
-    userList.innerHTML = `
-      <div class="bg-white p-6 rounded-xl shadow mt-2 text-center text-gray-500">
-        No users yet. Add one!
-      </div>`;
+    renderEmptyState();
     return;
   }
 
@@ -116,9 +133,9 @@ function renderUserList() {
       <div id="user-list-inner">
         ${localUsers
           .map((user) => {
-            const avatarSrc =
-              user.avatar ||
-              createInitialsAvatar(`${user.first_name} ${user.last_name}`);
+            const avatarSrc = user.avatar
+              ? user.avatar
+              : createInitialsAvatar(`${user.first_name} ${user.last_name}`);
             return `
             <div class="flex items-center py-2 border-b last:border-0 cursor-pointer hover:bg-blue-50 user-row" data-id="${
               user.id
@@ -151,12 +168,12 @@ function renderUserList() {
       showUserModal(user);
     };
 
-    row.querySelector('.del-btn').onclick = function (e) {
+    row.querySelector('.del-btn').onclick = (e) => {
       e.stopPropagation();
       handleDeleteUser(id);
     };
 
-    row.querySelector('.detail-btn').onclick = function (e) {
+    row.querySelector('.detail-btn').onclick = (e) => {
       e.stopPropagation();
       showUserDetails(user);
     };
@@ -198,9 +215,8 @@ userForm.onsubmit = function (e) {
   e.preventDefault();
   const [first, ...rest] = nameInput.value.trim().split(' ');
   const last = rest.join(' ') || '';
-  const file = avatarInput.files ? avatarInput.files[0] : null;
   const email = emailInput.value.trim();
-
+  const file = avatarInput.files ? avatarInput.files[0] : null;
   if (!email) {
     alert('Please enter a valid email.');
     return;
@@ -235,14 +251,12 @@ userForm.onsubmit = function (e) {
 
   if (file) {
     const reader = new FileReader();
-    reader.onload = function (e) {
-      addOrUpdateUser(e.target.result);
+    reader.onload = function (event) {
+      addOrUpdateUser(event.target.result);
     };
     reader.readAsDataURL(file);
   } else {
-    addOrUpdateUser(
-      !avatarPreview.classList.contains('hidden') ? avatarPreview.src : null
-    );
+    addOrUpdateUser(null);
   }
 };
 
@@ -253,8 +267,6 @@ function handleDeleteUser(id) {
   renderUserList();
 }
 
-addUserBtn.onclick = () => showUserModal(null);
-
 function showUserDetails(user) {
   alert(`
 Name: ${user.first_name} ${user.last_name}
@@ -263,5 +275,42 @@ Job: ${user.job || 'N/A'}
   `);
 }
 
-// Initial render
+function fetchUsers(page = 1) {
+  fetch(`${BASE_URL}?page=${page}`, {
+    headers: { 'x-api-key': API_KEY },
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      const apiUsers = data.data.map((u) => ({
+        id: u.id,
+        email: u.email,
+        first_name: u.first_name,
+        last_name: u.last_name,
+        avatar: null,
+        job: '',
+      }));
+
+      if (page === 1) {
+        localUsers = apiUsers;
+      } else {
+        localUsers = localUsers.concat(apiUsers);
+      }
+
+      renderSidebarUsers();
+      renderUserList();
+
+      if (page < data.total_pages) {
+        fetchUsers(page + 1);
+      }
+    })
+    .catch((err) => {
+      console.error('Failed to fetch users:', err);
+    });
+}
+
+// Initial render with empty list
+renderSidebarUsers();
 renderUserList();
+
+// Uncomment to fetch users from API on page load
+// fetchUsers(1);
